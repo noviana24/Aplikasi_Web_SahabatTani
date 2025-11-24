@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pakar Diagnosa Penyakit Alpukat</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #4caf50, #81c784);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: background 0.5s ease;
+        }
+        .intro, .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 700px;
+            width: 90%;
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+        .container {
+            display: none;
+            max-width: 800px;
+        }
+        h1 {
+            color: #2e7d32;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        .intro-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        .symptoms {
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        .symptoms label {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .symptoms label:hover {
+            background: #e8f5e8;
+        }
+        .symptoms input[type="checkbox"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+        button {
+            background: linear-gradient(135deg, #2e7d32, #4caf50);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        .back-btn {
+            background: linear-gradient(135deg, #757575, #9e9e9e);
+        }
+        .back-btn:hover {
+            background: linear-gradient(135deg, #616161, #757575);
+        }
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e8f5e8;
+            border-radius: 10px;
+            border-left: 5px solid #2e7d32;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Tampilan Pembuka -->
+    <div id="intro" class="intro">
+        <div class="intro-icon">🌳🥑</div>
+        <h1>Selamat Datang di Sistem Pakar Diagnosa Penyakit Pohon Alpukat</h1>
+        <p>Sistem ini membantu Anda mendiagnosa penyakit pada pohon alpukat berdasarkan gejala yang Anda amati. Pilih gejala dari daftar, lalu klik "Diagnosa" untuk mendapatkan saran penyakit.</p>
+        <p><strong>Catatan:</strong> Ini bukan pengganti diagnosis profesional. Konsultasikan dengan ahli pertanian jika diperlukan.</p>
+        <button onclick="startDiagnosis()">Mulai Diagnosa</button>
+    </div>
+
+    <!-- Form Diagnosa (Awalnya Tersembunyi) -->
+    <div id="mainContainer" class="container">
+        <h1>Diagnosa Penyakit Pohon Alpukat</h1>
+        <p>Pilih gejala yang Anda amati pada pohon alpukat Anda, lalu klik "Diagnosa" untuk mendapatkan saran penyakit.</p>
+        
+        <div class="symptoms">
+            <h3>Gejala:</h3>
+            <label><input type="checkbox" value="daun kuning"> Daun menguning</label>
+            <label><input type="checkbox" value="daun jatuh"> Daun rontok</label>
+            <label><input type="checkbox" value="bintik hitam"> Bintik hitam pada daun</label>
+            <label><input type="checkbox" value="akar busuk"> Akar membusuk</label>
+            <label><input type="checkbox" value="buah busuk"> Buah membusuk sebelum matang</label>
+            <label><input type="checkbox" value="cabang mati"> Cabang atau ranting mati</label>
+            <label><input type="checkbox" value="kulit retak"> Kulit batang retak atau luka</label>
+            <label><input type="checkbox" value="pertumbuhan lambat"> Pertumbuhan pohon lambat</label>
+            <label><input type="checkbox" value="bunga gugur"> Bunga gugur sebelum berbuah</label>
+            <label><input type="checkbox" value="minyak abnormal"> Minyak buah abnormal atau tidak ada</label>
+        </div>
+        
+        <button onclick="diagnose()">Diagnosa</button>
+        <button onclick="reset()">Reset</button>
+        <button onclick="backToIntro()" class="back-btn">Kembali</button>
+        
+        <div id="result">
+            <p>Pilih gejala dan klik Diagnosa untuk memulai.</p>
+        </div>
+    </div>
+
+    <script>
+        // Dataset penyakit alpukat (sebagai objek JavaScript, mirip database sederhana)
+        const diseases = [
+            {
+                name: "Root Rot (Busuk Akar), Kecocokan",
+                symptoms: ["daun kuning", "daun jatuh", "akar busuk", "pertumbuhan lambat"],
+                description: "Daun kuning, daun jatuh, akar busuk, pertumbuhan lambat. Disebabkan oleh jamur Phytophthora. Perbaiki drainase tanah dan hindari penyiraman berlebih."
+            },
+            {
+                name: "Anthracnose, kecocokan",
+                symptoms: ["bintik hitam", "buah busuk", "daun jatuh"],
+                description: "Bintik hitam, buah busuk, daun jatuh. Disebabkan oleh jamur Colletotrichum. Gunakan fungisida dan jaga kebersihan pohon."
+            },
+            {
+                name: "Cercospora Spot, kecocokan",
+                symptoms: ["bintik hitam", "daun jatuh", "cabang mati"],
+                description: "Bintik hitam, daun jatuh, cabang mati. Disebabkan oleh jamur Cercospora. Semprot dengan fungisida tembaga."
+            },
+            {
+                name: "Avocado Sunblotch Viroid, kecocokan",
+                symptoms: ["kulit retak", "minyak abnormal", "pertumbuhan lambat"],
+                description: "Kulit retak, minyak abnormal, pertumbuhan lambat. Virus yang menyebabkan retakan pada batang. Tidak ada obat; ganti pohon yang terinfeksi."
+            },
+            {
+                name: "Phytophthora Canker, kecocokan",
+                symptoms: ["kulit retak", "cabang mati", "daun kuning"],
+                description: "Kulit retak, cabang mati, daun kuning. Disebabkan oleh jamur Phytophthora. Potong bagian yang terinfeksi dan gunakan fungisida."
+            },
+            {
+                name: "Scab (Peronospora), kecocokan",
+                symptoms: ["bintik hitam", "buah busuk", "daun jatuh"],
+                description: "Bintik hitam, buah busuk, daun jatuh. Disebabkan oleh jamur Peronospora. Jaga kelembaban rendah dan semprot fungisida."
+            }
+        ];
+
+        function startDiagnosis() {
+            document.getElementById('intro').style.display = 'none';
+            document.getElementById('mainContainer').style.display = 'block';
+        }
+
+        function backToIntro() {
+            document.getElementById('mainContainer').style.display = 'none';
+            document.getElementById('intro').style.display = 'block';
+        }
+
+        function diagnose() {
+            const selectedSymptoms = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '';
+
+            if (selectedSymptoms.length === 0) {
+                resultDiv.innerHTML = '<p>Silakan pilih setidaknya satu gejala.</p>';
+                return;
+            }
+
+            let matches = [];
+            diseases.forEach(disease => {
+                const matchCount = disease.symptoms.filter(symptom => selectedSymptoms.includes(symptom)).length;
+                const percentage = Math.round((matchCount / disease.symptoms.length) * 100);
+                if (matchCount > 0) {
+                    matches.push({ disease, percentage });
+                }
+            });
+
+            matches.sort((a, b) => b.percentage - a.percentage); // Urutkan berdasarkan persentase tertinggi
+
+            if (matches.length === 0) {
+                resultDiv.innerHTML = '<p>Tidak ada penyakit yang cocok dengan gejala yang dipilih. Konsultasikan dengan ahli pertanian.</p>';
+            } else {
+                resultDiv.innerHTML = '<h3>Hasil Diagnosa:</h3>';
+                matches.forEach(match => {
+                    resultDiv.innerHTML += `<p><strong>${match.disease.name}</strong> (${match.percentage}%)<br>${match.disease.description}</p>`;
+                });
+            }
+        }
+
+        function reset() {
+            // Uncheck semua checkbox
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            // Reset hasil ke tampilan awal
+            document.getElementById('result').innerHTML = '<p>Pilih gejala dan klik Diagnosa untuk memulai.</p>';
+        }
+    </script>
+</body>
+</html>
